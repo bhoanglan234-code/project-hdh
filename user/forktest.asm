@@ -45,7 +45,7 @@ forktest(void)
 
   print("fork test\n");
   32:	00000517          	auipc	a0,0x0
-  36:	3ee50513          	addi	a0,a0,1006 # 420 <cps+0xe>
+  36:	3ee50513          	addi	a0,a0,1006 # 420 <get_edf_stats+0xe>
   3a:	fc7ff0ef          	jal	0 <print>
 
   for(n=0; n<N; n++){
@@ -67,7 +67,7 @@ forktest(void)
   if(n == N){
     print("fork claimed to work N times!\n");
   54:	00000517          	auipc	a0,0x0
-  58:	41c50513          	addi	a0,a0,1052 # 470 <cps+0x5e>
+  58:	41c50513          	addi	a0,a0,1052 # 470 <get_edf_stats+0x5e>
   5c:	fa5ff0ef          	jal	0 <print>
     exit(1);
   60:	4505                	li	a0,1
@@ -80,7 +80,7 @@ forktest(void)
     if(wait(0) < 0){
       print("wait stopped early\n");
   6a:	00000517          	auipc	a0,0x0
-  6e:	3c650513          	addi	a0,a0,966 # 430 <cps+0x1e>
+  6e:	3c650513          	addi	a0,a0,966 # 430 <get_edf_stats+0x1e>
   72:	f8fff0ef          	jal	0 <print>
       exit(1);
   76:	4505                	li	a0,1
@@ -91,7 +91,7 @@ forktest(void)
   if(wait(0) != -1){
     print("wait got too many\n");
   7c:	00000517          	auipc	a0,0x0
-  80:	3cc50513          	addi	a0,a0,972 # 448 <cps+0x36>
+  80:	3cc50513          	addi	a0,a0,972 # 448 <get_edf_stats+0x36>
   84:	f7dff0ef          	jal	0 <print>
     exit(1);
   88:	4505                	li	a0,1
@@ -114,7 +114,7 @@ forktest(void)
 
   print("fork test OK\n");
   ac:	00000517          	auipc	a0,0x0
-  b0:	3b450513          	addi	a0,a0,948 # 460 <cps+0x4e>
+  b0:	3b450513          	addi	a0,a0,948 # 460 <get_edf_stats+0x4e>
   b4:	f4dff0ef          	jal	0 <print>
 }
   b8:	60e2                	ld	ra,24(sp)
@@ -816,20 +816,20 @@ uptime:
  ret
  408:	8082                	ret
 
-000000000000040a <hello>:
-.global hello
-hello:
- li a7, SYS_hello
+000000000000040a <set_deadline>:
+.global set_deadline
+set_deadline:
+ li a7, SYS_set_deadline
  40a:	48d9                	li	a7,22
  ecall
  40c:	00000073          	ecall
  ret
  410:	8082                	ret
 
-0000000000000412 <cps>:
-.global cps
-cps:
- li a7, SYS_cps
+0000000000000412 <get_edf_stats>:
+.global get_edf_stats
+get_edf_stats:
+ li a7, SYS_get_edf_stats
  412:	48dd                	li	a7,23
  ecall
  414:	00000073          	ecall

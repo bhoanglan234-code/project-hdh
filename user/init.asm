@@ -782,20 +782,20 @@ uptime:
  ret
  3ee:	8082                	ret
 
-00000000000003f0 <hello>:
-.global hello
-hello:
- li a7, SYS_hello
+00000000000003f0 <set_deadline>:
+.global set_deadline
+set_deadline:
+ li a7, SYS_set_deadline
  3f0:	48d9                	li	a7,22
  ecall
  3f2:	00000073          	ecall
  ret
  3f6:	8082                	ret
 
-00000000000003f8 <cps>:
-.global cps
-cps:
- li a7, SYS_cps
+00000000000003f8 <get_edf_stats>:
+.global get_edf_stats
+get_edf_stats:
+ li a7, SYS_get_edf_stats
  3f8:	48dd                	li	a7,23
  ecall
  3fa:	00000073          	ecall

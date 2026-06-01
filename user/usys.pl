@@ -42,5 +42,5 @@ entry("getpid");
 entry("sbrk");
 entry("pause");
 entry("uptime");
-entry("hello");
-entry("cps");
+entry("set_deadline");
+entry("get_edf_stats");

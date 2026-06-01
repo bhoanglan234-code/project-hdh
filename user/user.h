@@ -24,8 +24,8 @@ int getpid(void);
 char* sys_sbrk(int,int);
 int pause(int);
 int uptime(void);
-int hello(void);
-int cps(void);
+int set_deadline(int);//them dong nay
+int get_edf_stats(void);
 
 // ulib.c
 int stat(const char*, struct stat*);

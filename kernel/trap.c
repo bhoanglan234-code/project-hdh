@@ -81,8 +81,21 @@ usertrap(void)
     kexit(-1);
 
   // give up the CPU if this is a timer interrupt.
-  if(which_dev == 2)
-    yield();
+  if(which_dev == 2){
+    struct proc *p = myproc();
+    if(p && p->state == RUNNING) {
+      // KIEM TRA DEADLINE MISS
+      if(p->is_realtime && ticks > p->deadline) {
+        printf("[ALERT-MISS] Tien trinh RT PID %d tre han tai tick %d!\n", p->pid, ticks);
+        global_missed_deadlines++; // Tang gia tri thong ke tong toan cuc
+        p->is_realtime = 0;
+      }
+      // Gọi yield() để nhường CPU. Lõi scheduler() của Thành viên A sẽ tự động chạy lại
+      // và bốc tiến trình có deadline sớm nhất tại thời điểm hiện tại -> Đạt tính chất
+      // Preemption hoàn hảo.
+      yield();
+    }
+  }
 
   prepare_return();
 
@@ -152,8 +165,22 @@ kerneltrap()
   }
 
   // give up the CPU if this is a timer interrupt.
-  if(which_dev == 2 && myproc() != 0)
-    yield();
+  // Tuan 6: Thanh vien B - Sua loi xun dot ngat timer va context switch tai kernel/trap.c
+// give up the CPU if this is a timer interrupt.
+if(which_dev == 2 && myproc() != 0) {
+struct proc *p = myproc();
+// Check va bao cao hien thi loi tre han mot lan duy nhat nhu Tuan 5
+if(p->state == RUNNING && p->is_realtime && ticks > p->deadline) {
+printf("[ALERT-MISS] Tien trinh RT PID %d tre han tai tick %d!\n", p->pid, ticks);
+p->is_realtime = 0;
+}
+// AN TOAN: Chi cuop quyen khi so luong lock nam giu noff bang 1 (tranh loi sched
+if(mycpu()->noff == 1) {
+if(vi_tri_cuop_quyen()) {
+yield(); // Tien hanh cuop quyen an toan cho thuat toan EDF cua Thanh vien A
+}
+}
+}
 
   // the yield() may have caused some traps to occur,
   // so restore trap registers for use by kernelvec.S's sepc instruction.
@@ -182,8 +209,7 @@ clockintr()
 // returns 2 if timer interrupt,
 // 1 if other device,
 // 0 if not recognized.
-int
-devintr()
+int devintr()
 {
   uint64 scause = r_scause();
 
@@ -216,4 +242,3 @@ devintr()
     return 0;
   }
 }
-

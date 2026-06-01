@@ -101,7 +101,10 @@ void            yield(void);
 int             either_copyout(int user_dst, uint64 dst, void *src, uint64 len);
 int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
-
+// Them vao phan khai bao thuoc proc.c trong kernel/defs.h
+int             vi_tri_cuop_quyen(void);
+extern uint64 global_rt_procs_count; // Cho phep file khac truy cap bien dem tao
+extern uint64 global_missed_deadlines; // Cho phep file khac truy cap bien dem miss
 // swtch.S
 void            swtch(struct context*, struct context*);
 

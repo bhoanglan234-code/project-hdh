@@ -704,20 +704,20 @@ uptime:
  ret
  350:	8082                	ret
 
-0000000000000352 <hello>:
-.global hello
-hello:
- li a7, SYS_hello
+0000000000000352 <set_deadline>:
+.global set_deadline
+set_deadline:
+ li a7, SYS_set_deadline
  352:	48d9                	li	a7,22
  ecall
  354:	00000073          	ecall
  ret
  358:	8082                	ret
 
-000000000000035a <cps>:
-.global cps
-cps:
- li a7, SYS_cps
+000000000000035a <get_edf_stats>:
+.global get_edf_stats
+get_edf_stats:
+ li a7, SYS_get_edf_stats
  35a:	48dd                	li	a7,23
  ecall
  35c:	00000073          	ecall

@@ -2012,20 +2012,20 @@ uptime:
  ret
      ccc:	8082                	ret
 
-0000000000000cce <hello>:
-.global hello
-hello:
- li a7, SYS_hello
+0000000000000cce <set_deadline>:
+.global set_deadline
+set_deadline:
+ li a7, SYS_set_deadline
      cce:	48d9                	li	a7,22
  ecall
      cd0:	00000073          	ecall
  ret
      cd4:	8082                	ret
 
-0000000000000cd6 <cps>:
-.global cps
-cps:
- li a7, SYS_cps
+0000000000000cd6 <get_edf_stats>:
+.global get_edf_stats
+get_edf_stats:
+ li a7, SYS_get_edf_stats
      cd6:	48dd                	li	a7,23
  ecall
      cd8:	00000073          	ecall

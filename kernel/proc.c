@@ -5,7 +5,9 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
-
+// Tuan 7: Thanh vien B bo sung bien dem toan cuc luu stats do dac
+uint64 global_rt_procs_count = 0; // Tong so tien trinh thoi gian thuc tung tao
+uint64 global_missed_deadlines = 0; // Tong so lan tre han deadline
 struct cpu cpus[NCPU];
 
 struct proc proc[NPROC];
@@ -124,8 +126,7 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
-  p->is_rt = 0;        //Lan them dong nay
-  p->deadline = 0;     //Lan them dong nay
+  
 
   // Allocate a trapframe page.
   if((p->trapframe = (struct trapframe *)kalloc()) == 0){
@@ -147,6 +148,10 @@ found:
   memset(&p->context, 0, sizeof(p->context));
   p->context.ra = (uint64)forkret;
   p->context.sp = p->kstack + PGSIZE;
+  //them 3 dong nay
+  p->is_realtime = 0; 
+  p->arrival_time = 0;
+  p->deadline = 0;
 
   return p;
 }
@@ -171,8 +176,7 @@ freeproc(struct proc *p)
   p->killed = 0;
   p->xstate = 0;
   p->state = UNUSED;
-  p->is_rt = 0;        //Lan them dong nay
-  p->deadline = 0;     //Lan them dong nay
+  
 }
 
 // Create a user page table for a given process, with no user memory,
@@ -428,42 +432,56 @@ kwait(uint64 addr)
 void
 scheduler(void)
 {
-  struct proc *p;
-  struct cpu *c = mycpu();
-
-  c->proc = 0;
-  for(;;){
-    // The most recent process to run may have had interrupts
-    // turned off; enable them to avoid a deadlock if all
-    // processes are waiting. Then turn them back off
-    // to avoid a possible race between an interrupt
-    // and wfi.
-    intr_on();
-    intr_off();
-
-    int found = 0;
-    for(p = proc; p < &proc[NPROC]; p++) {
-      acquire(&p->lock);
-      if(p->state == RUNNABLE) {
-        // Switch to chosen process.  It is the process's job
-        // to release its lock and then reacquire it
-        // before jumping back to us.
-        p->state = RUNNING;
-        c->proc = p;
-        swtch(&c->context, &p->context);
-
-        // Process is done running for now.
-        // It should have changed its p->state before coming back.
-        c->proc = 0;
-        found = 1;
-      }
-      release(&p->lock);
-    }
-    if(found == 0) {
-      // nothing to run; stop running on this core until an interrupt.
-      asm volatile("wfi");
-    }
-  }
+struct proc *p;
+struct cpu *c = mycpu();
+c->proc = 0;
+for(;;){
+intr_on();
+struct proc *best_rt = 0;
+uint64 min_deadline = 0xffffffffffffffffULL;
+for(p = proc; p < &proc[NPROC]; p++) {
+// AN TOAN: Neu tien trinh bi xoa hoac bi kill, xoa cờ Real-time ngay lap tuc
+if(p->killed) {
+acquire(&p->lock);
+p->is_realtime = 0;
+release(&p->lock);
+}
+if(p->state != RUNNABLE || p->is_realtime == 0)
+continue;
+acquire(&p->lock);
+if(p->state == RUNNABLE && p->is_realtime) {
+if(p->deadline < min_deadline) {
+min_deadline = p->deadline;
+if(best_rt)
+release(&best_rt->lock);
+best_rt = p;
+continue;
+}
+}
+release(&p->lock);
+}
+// ... [Phan thuc thi va lap lich phan tang giu nguyen nhu Tuan 4, 5, 6] ...
+if(best_rt != 0) {
+best_rt->state = RUNNING;
+c->proc = best_rt;
+swtch(&c->context, &best_rt->context);
+c->proc = 0;
+release(&best_rt->lock);
+continue;
+}
+for(p = proc; p < &proc[NPROC]; p++) {
+if(p->state != RUNNABLE || p->is_realtime != 0)
+continue;
+acquire(&p->lock);
+if(p->state == RUNNABLE && p->is_realtime == 0) {
+p->state = RUNNING;
+c->proc = p;
+swtch(&c->context, &p->context);
+c->proc = 0;
+}
+release(&p->lock);
+}
+}
 }
 
 // Switch to scheduler.  Must hold only p->lock
@@ -691,4 +709,32 @@ procdump(void)
     printf("%d %s %s", p->pid, state, p->name);
     printf("\n");
   }
+}
+// Tuan 6: Thanh vien A - Kiem tra dieu kien cuop quyen dua tren deadline
+int
+vi_tri_cuop_quyen(void)
+{
+struct proc *p;
+struct proc *curr = myproc();
+if(!curr)
+return 0;
+// Truong hop 1: Tien trinh hien tai la tien trinh thuong
+if(curr->is_realtime == 0) {
+for(p = proc; p < &proc[NPROC]; p++) {
+// Neu co bat ky tien trinh Real-time nao dang cho, phai cuop quyen ngay
+if(p->state == RUNNABLE && p->is_realtime == 1) {
+return 1;
+}
+}
+}
+// Truong hop 2: Tien trinh hien tai la Real-time
+else {
+for(p = proc; p < &proc[NPROC]; p++) {
+// Neu co tien trinh Real-time khac dang cho va co hang uu tien deadline gap hon
+if(p->state == RUNNABLE && p->is_realtime == 1 && p->deadline < curr->deadline) {
+return 1;
+}
+}
+}
+return 0; // Khong can thuc hien cuop quyen
 }

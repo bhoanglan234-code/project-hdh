@@ -105,13 +105,13 @@ uptime:
  li a7, SYS_uptime
  ecall
  ret
-.global hello
-hello:
- li a7, SYS_hello
+.global set_deadline
+set_deadline:
+ li a7, SYS_set_deadline
  ecall
  ret
-.global cps
-cps:
- li a7, SYS_cps
+.global get_edf_stats
+get_edf_stats:
+ li a7, SYS_get_edf_stats
  ecall
  ret

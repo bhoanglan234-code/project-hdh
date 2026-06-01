@@ -145,8 +145,13 @@ UPROGS=\
 	$U/_logstress\
 	$U/_forphan\
 	$U/_dorphan\
-	$U/_hello\
-	$U/_ps\
+	$U/_test_edf\
+	$U/_test_syscall\
+	$U/_burn_cpu\
+	$U/_test_edf1\
+	$U/_test_failure\
+	$U/_compare_sched\
+	$U/_kich_ban_demo\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

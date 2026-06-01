@@ -104,8 +104,9 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
-  int is_rt;           // 1 nếu là tiến trình EDF, 0 nếu là RR bình thường
-  int deadline;        // Mốc thời gian (ticks) phải hoàn thành
-  int t_exec;          // (Tuỳ chọn) Thời gian dự kiến chạy
-  int arrival_tick;    // (Tuỳ chọn) Thời điểm bắt đầu vào hàng đợi
+  // THÀNH VIÊN A: THÊM CÁC TRƯỜNG CHO ĐỒ ÁN EDF
+int is_realtime; // Cờ xác định: 1 = Tiến trình Real-time, 0 = Tiến trình
+
+uint64 arrival_time; // Thời điểm tiến trình đăng ký chạy thời gian thực (tính
+uint64 deadline; // Thời hạn hoàn thành tuyệt đối (Absolute Deadline, tính
 };

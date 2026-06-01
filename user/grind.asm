@@ -1767,20 +1767,20 @@ uptime:
  ret
      c10:	8082                	ret
 
-0000000000000c12 <hello>:
-.global hello
-hello:
- li a7, SYS_hello
+0000000000000c12 <set_deadline>:
+.global set_deadline
+set_deadline:
+ li a7, SYS_set_deadline
      c12:	48d9                	li	a7,22
  ecall
      c14:	00000073          	ecall
  ret
      c18:	8082                	ret
 
-0000000000000c1a <cps>:
-.global cps
-cps:
- li a7, SYS_cps
+0000000000000c1a <get_edf_stats>:
+.global get_edf_stats
+get_edf_stats:
+ li a7, SYS_get_edf_stats
      c1a:	48dd                	li	a7,23
  ecall
      c1c:	00000073          	ecall

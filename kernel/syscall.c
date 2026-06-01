@@ -101,8 +101,8 @@ extern uint64 sys_unlink(void);
 extern uint64 sys_link(void);
 extern uint64 sys_mkdir(void);
 extern uint64 sys_close(void);
-extern uint64 sys_hello(void);
-extern uint64 sys_cps(void);
+extern uint64 sys_set_deadline(void);
+extern uint64 sys_get_edf_stats(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -128,8 +128,8 @@ static uint64 (*syscalls[])(void) = {
 [SYS_link]    sys_link,
 [SYS_mkdir]   sys_mkdir,
 [SYS_close]   sys_close,
-[SYS_hello]   sys_hello,
-[SYS_cps]     sys_cps,
+[SYS_set_deadline] sys_set_deadline,
+[SYS_get_edf_stats] sys_get_edf_stats,
 };
 
 void

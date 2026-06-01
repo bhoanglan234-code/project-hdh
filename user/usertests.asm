@@ -9146,20 +9146,20 @@ uptime:
  ret
     4e12:	8082                	ret
 
-0000000000004e14 <hello>:
-.global hello
-hello:
- li a7, SYS_hello
+0000000000004e14 <set_deadline>:
+.global set_deadline
+set_deadline:
+ li a7, SYS_set_deadline
     4e14:	48d9                	li	a7,22
  ecall
     4e16:	00000073          	ecall
  ret
     4e1a:	8082                	ret
 
-0000000000004e1c <cps>:
-.global cps
-cps:
- li a7, SYS_cps
+0000000000004e1c <get_edf_stats>:
+.global get_edf_stats
+get_edf_stats:
+ li a7, SYS_get_edf_stats
     4e1c:	48dd                	li	a7,23
  ecall
     4e1e:	00000073          	ecall
